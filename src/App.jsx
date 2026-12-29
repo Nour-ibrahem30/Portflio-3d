@@ -195,6 +195,19 @@ function App() {
           <Suspense fallback={<SectionLoader />}>
             <SkillsSection />
           </Suspense>
+          <section aria-labelledby="featured-work-heading" className="relative bg-zinc-950 px-4 sm:px-6 md:px-12 py-16 md:py-24">
+            <div className="max-w-5xl mx-auto">
+              <h2 id="featured-work-heading" className="text-3xl md:text-5xl font-bold text-white mb-6">Featured Project</h2>
+              <article className="rounded-2xl border border-zinc-700 bg-zinc-900 p-6 md:p-8">
+                <h3 className="text-2xl md:text-3xl font-bold text-white">RAWAQA — Bilingual E-commerce Platform</h3>
+                <p className="mt-3 text-gray-300 leading-relaxed">Responsive Arabic and English storefront, product and cart interfaces built with Next.js, TypeScript and Tailwind CSS. Backend integration with Cloudflare Workers and PostgreSQL (Neon) was AI-assisted.</p>
+                <p className="mt-3 text-sm text-gray-400">Frontend: Next.js, React, TypeScript, Tailwind CSS. AI-assisted backend: Cloudflare Workers, PostgreSQL (Neon).</p>
+                <div className="mt-6 flex flex-wrap gap-4">
+                  <a href="https://rawaqa-ruby.vercel.app/ar" target="_blank" rel="noopener noreferrer" className="inline-flex rounded-lg bg-cyan-400 px-5 py-3 font-semibold text-zinc-950 focus-visible:outline focus-visible:outline-offset-4">Visit RAWAQA</a>
+                </div>
+              </article>
+            </div>
+          </section>
           <Suspense fallback={<SectionLoader />}>
             <ProjectsSection />
           </Suspense>
