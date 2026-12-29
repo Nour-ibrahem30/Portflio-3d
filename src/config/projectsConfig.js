@@ -13,6 +13,7 @@ export const projectsConfig = {
    * - Add repository names in desired order
    */
   featured: [
+    'RAWAQA',
     'Portflio-3d',
     'YLY_Reg',
     'Elgokh',

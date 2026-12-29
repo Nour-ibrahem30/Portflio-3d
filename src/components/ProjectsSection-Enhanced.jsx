@@ -13,6 +13,30 @@ const CACHE_TTL = 6 * 60 * 60 * 1000; // 6 hours
 const RATE_LIMIT_KEY = 'github_api_rate_limited';
 const RATE_LIMIT_COOLDOWN = 15 * 60 * 1000; // 15 mins default cooldown
 
+// A client project is intentionally curated from its public website, not its private repository.
+const RAWAQA_FEATURED = {
+  id: 'rawaqa-featured', name: 'RAWAQA', displayName: 'RAWAQA — E-commerce Platform',
+  readme: 'Bilingual storefront UI: Next.js, React, TypeScript, Tailwind CSS.',
+  description: 'Responsive Arabic and English e-commerce storefront.',
+  projectImage: '/Featured_Projects/rawaqa-live.webp',
+  imageAlt: 'Actual RAWAQA Arabic storefront homepage with product selection and shopping navigation',
+  homepage: 'https://rawaqa-ruby.vercel.app/ar', liveUrl: 'https://rawaqa-ruby.vercel.app/ar',
+  language: 'TypeScript', tags: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS'],
+  isHighlighted: true, isFeatured: true, privateSource: true,
+  backendNote: 'AI-assisted backend: Cloudflare Workers, PostgreSQL (Neon).',
+};
+const notRawAqa = project => String(project?.name || '').toLowerCase() !== 'rawaqa';
+function withRawAqa(projects = {}) {
+  return {
+    ...projects,
+    featured: [RAWAQA_FEATURED, ...(projects.featured || []).filter(notRawAqa)],
+    other: (projects.other || []).filter(notRawAqa),
+    archived: (projects.archived || []).filter(notRawAqa),
+    hidden: (projects.hidden || []).filter(notRawAqa),
+  };
+}
+
+
 function getCached() {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
@@ -60,7 +84,7 @@ async function batchFetch(items, fetcher, concurrency = 5) {
 }
 
 export default function ProjectsSectionEnhanced() {
-  const [allProjects, setAllProjects] = useState({ featured: [], other: [], archived: [] });
+  const [allProjects, setAllProjects] = useState(() => withRawAqa());
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState(projectsConfig.display.defaultTab);
   const [hoveredIndex, setHoveredIndex] = useState(null);
@@ -86,16 +110,17 @@ export default function ProjectsSectionEnhanced() {
             ? '🚀 GitHub API rate limit active, using cached portfolio data' 
             : '🚀 Using fresh cached portfolio data'
           );
-          setAllProjects(cached.data);
+          setAllProjects(withRawAqa(cached.data));
           setLoading(false);
           return;
         }
       } else if (isRateLimited) {
         console.warn('⚠️ GitHub API rate limit active and no cached data available. Falling back to static data.');
-        throw new Error('GitHub API rate limited (cooldown active)');
+        // Continue into the guarded fetch block so fallback data is still available.
       }
 
       try {
+        if (isRateLimited) throw new Error('GitHub API rate limited (cooldown active)');
         const headers = { 'Accept': 'application/vnd.github.v3+json' };
         const githubToken = import.meta.env.VITE_GITHUB_TOKEN;
         
@@ -193,7 +218,7 @@ export default function ProjectsSectionEnhanced() {
           }
           repos = reposList;
         }
-        const ownRepos = repos.filter(repo => !repo.fork);
+        const ownRepos = repos.filter(repo => !repo.fork && notRawAqa(repo));
 
         // Add local projects
         const localProjects = [];
@@ -367,7 +392,7 @@ export default function ProjectsSectionEnhanced() {
 
         // Apply overrides and organize
         const projectsWithOverrides = projectsWithData.map(applyProjectOverrides);
-        const organized = organizeProjects(projectsWithOverrides);
+        const organized = withRawAqa(organizeProjects(projectsWithOverrides));
 
         // ── Save to cache ──
         setCache(organized);
@@ -891,7 +916,7 @@ export default function ProjectsSectionEnhanced() {
         
         const fallbackProjects = [...localProjects, ...staticFallbackProjects];
         const projectsWithOverrides = fallbackProjects.map(applyProjectOverrides);
-        const organized = organizeProjects(projectsWithOverrides);
+        const organized = withRawAqa(organizeProjects(projectsWithOverrides));
         
         setAllProjects(organized);
         setLoading(false);
@@ -1067,7 +1092,7 @@ export default function ProjectsSectionEnhanced() {
           ))}
         </motion.div>
 
-        {loading ? (
+        {loading && currentProjects.length === 0 ? (
           <div className="flex justify-center items-center h-96">
             <motion.div 
               className="relative w-24 h-24"
@@ -1225,20 +1250,20 @@ function ProjectCard({ project, index, isInView, hoveredIndex, setHoveredIndex }
       )}
 
       {/* Project Image */}
-      <div className="relative h-64 overflow-hidden bg-zinc-800 flex-shrink-0">
+      <div className={`relative ${project.privateSource ? 'h-52' : 'h-64'} overflow-hidden bg-zinc-800 flex-shrink-0`}>
         <div className="absolute inset-0">
           <img 
             src={project.projectImage}
-            alt={project.displayName || project.name}
-            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+            alt={project.imageAlt || project.displayName || project.name}
+            className={`w-full h-full ${project.privateSource ? 'object-contain' : 'object-cover group-hover:scale-110'} transition-transform duration-500`}
             loading="lazy"
             onError={(e) => {
-              e.target.src = `https://opengraph.githubassets.com/1/${project.full_name}`;
+              if (!project.privateSource) e.target.src = `https://opengraph.githubassets.com/1/${project.full_name}`;
             }}
           />
         </div>
         
-        <div className="absolute inset-0 bg-gradient-to-t from-zinc-900 via-zinc-900/50 to-transparent opacity-60 group-hover:opacity-80 transition-opacity" />
+        {!project.privateSource && <div className="absolute inset-0 bg-gradient-to-t from-zinc-900 via-zinc-900/50 to-transparent opacity-60 group-hover:opacity-80 transition-opacity" />}
         
         <motion.div 
           className="absolute top-6 left-6 text-8xl font-bold text-white/10"
@@ -1302,13 +1327,13 @@ function ProjectCard({ project, index, isInView, hoveredIndex, setHoveredIndex }
           </motion.div>
         </div>
 
-        <p className="text-gray-400 mb-4 line-clamp-2 text-sm leading-relaxed flex-grow overflow-hidden">
+        <p className={`text-gray-400 mb-4 ${project.privateSource ? 'line-clamp-4' : 'line-clamp-2'} text-sm leading-relaxed flex-grow overflow-hidden`}>
           {project.readme}
         </p>
 
         {/* Stats and Button Container - Fixed at bottom */}
         <div className="mt-auto space-y-4">
-          <div className="flex items-center gap-6 text-sm text-gray-500">
+          {project.privateSource ? <p className="text-xs leading-relaxed text-gray-300">{project.backendNote}<br/><span className="text-gray-400">Client project · Private source</span></p> : <div className="flex items-center gap-6 text-sm text-gray-500">
             <motion.span 
               className="flex items-center gap-2"
               whileHover={{ scale: 1.15, color: '#475569' }}
@@ -1328,12 +1353,12 @@ function ProjectCard({ project, index, isInView, hoveredIndex, setHoveredIndex }
               </svg>
               {project.forks_count}
             </motion.span>
-          </div>
+          </div>}
 
           {/* Buttons Row */}
           <div className="flex gap-2 relative z-20">
             {/* GitHub Button */}
-            <motion.a
+            {!project.privateSource && <motion.a
               href={project.html_url}
               target="_blank"
               rel="noopener noreferrer"
@@ -1353,11 +1378,11 @@ function ProjectCard({ project, index, isInView, hoveredIndex, setHoveredIndex }
                 </svg>
                 GitHub
               </div>
-            </motion.a>
+            </motion.a>}
 
             {/* Live View Button - only if homepage or liveUrl exists */}
             {liveUrl && liveUrl !== '#' && (
-              liveStatus === 'alive' ? (
+              (project.privateSource || liveStatus === 'alive') ? (
                 <motion.a
                   href={liveUrl}
                   target="_blank"
@@ -1432,11 +1457,11 @@ function ProjectCard({ project, index, isInView, hoveredIndex, setHoveredIndex }
       </div>
 
       <a
-        href={project.html_url}
+        href={project.privateSource ? liveUrl : project.html_url}
         target="_blank"
         rel="noopener noreferrer"
         className="absolute inset-0"
-        aria-label={`View ${project.displayName || project.name} on GitHub`}
+        aria-label={`View ${project.displayName || project.name}${project.privateSource ? ' live website' : ' on GitHub'}`}
         style={{ zIndex: 1 }}
       />
     </motion.div>
