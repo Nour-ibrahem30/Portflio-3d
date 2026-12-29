@@ -20,6 +20,7 @@ const RAWAQA_FEATURED = {
   description: 'Responsive Arabic and English e-commerce storefront.',
   projectImage: '/Featured_Projects/rawaqa-live.webp',
   imageAlt: 'Actual RAWAQA Arabic storefront homepage with product selection and shopping navigation',
+  html_url: 'https://github.com/Nour-ibrahem30/RAWAQA',
   homepage: 'https://rawaqa-ruby.vercel.app/ar', liveUrl: 'https://rawaqa-ruby.vercel.app/ar',
   language: 'TypeScript', tags: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS'],
   isHighlighted: true, isFeatured: true, privateSource: true,
@@ -1230,7 +1231,7 @@ function ProjectCard({ project, index, isInView, hoveredIndex, setHoveredIndex }
       onMouseEnter={() => setHoveredIndex(index)}
       onMouseLeave={() => setHoveredIndex(null)}
       whileHover={{ y: -10 }}
-      className="project-card group relative overflow-hidden bg-zinc-900/80 backdrop-blur-sm rounded-2xl border border-zinc-800 hover:border-slate-600/50 transition-all duration-300 shadow-xl min-h-[420px] sm:h-[500px] flex flex-col"
+      className={`project-card group relative overflow-hidden bg-zinc-900/80 backdrop-blur-sm rounded-2xl border border-zinc-800 hover:border-slate-600/50 transition-all duration-300 shadow-xl min-h-[420px] ${project.privateSource ? 'sm:min-h-[500px] h-full' : 'sm:h-[500px]'} flex flex-col`}
     >
       {/* NEW or FEATURED Badge */}
       {(isNew || isHighlighted) && (
@@ -1250,7 +1251,7 @@ function ProjectCard({ project, index, isInView, hoveredIndex, setHoveredIndex }
       )}
 
       {/* Project Image */}
-      <div className={`relative ${project.privateSource ? 'h-52' : 'h-64'} overflow-hidden bg-zinc-800 flex-shrink-0`}>
+      <div className={`relative ${project.privateSource ? 'aspect-[8/5] w-full' : 'h-64'} overflow-hidden bg-zinc-800 flex-shrink-0`}>
         <div className="absolute inset-0">
           <img 
             src={project.projectImage}
@@ -1327,7 +1328,7 @@ function ProjectCard({ project, index, isInView, hoveredIndex, setHoveredIndex }
           </motion.div>
         </div>
 
-        <p className={`text-gray-400 mb-4 ${project.privateSource ? 'line-clamp-4' : 'line-clamp-2'} text-sm leading-relaxed flex-grow overflow-hidden`}>
+        <p className={`text-gray-400 mb-4 ${project.privateSource ? 'shrink-0' : 'line-clamp-2'} text-sm leading-relaxed flex-grow overflow-hidden`}>
           {project.readme}
         </p>
 
@@ -1358,8 +1359,9 @@ function ProjectCard({ project, index, isInView, hoveredIndex, setHoveredIndex }
           {/* Buttons Row */}
           <div className="flex gap-2 relative z-20">
             {/* GitHub Button */}
-            {!project.privateSource && <motion.a
+            {project.html_url && <motion.a
               href={project.html_url}
+              title={project.privateSource ? 'Private GitHub repository; authorized users only' : undefined}
               target="_blank"
               rel="noopener noreferrer"
               className="flex-1 relative overflow-hidden rounded-xl"
