@@ -393,7 +393,7 @@ export default function Hero3D() {
           <h2
             className="text-lg sm:text-xl md:text-2xl text-gray-400 uppercase tracking-[0.2em] sm:tracking-[0.3em] font-light"
           >
-            <TypewriterText />
+            Front-End Developer
           </h2>
 
           {/* Tech Stack Pills — no animation to avoid CLS */}
