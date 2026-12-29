@@ -1,2 +1,2 @@
-import EditorialPortfolio from './EditorialPortfolio';
-export default EditorialPortfolio;
+import ProofPortfolio from './ProofPortfolio';
+export default ProofPortfolio;
