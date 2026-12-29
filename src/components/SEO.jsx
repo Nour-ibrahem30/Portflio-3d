@@ -4,7 +4,7 @@ export default function SEO({
   title = 'Nour Ibrahem Mohamed - Front-End Developer',
   description = 'Front-End Developer passionate about building clean, responsive, and user-friendly web interfaces. Skilled in HTML5, CSS3, JavaScript (ES6+), SCSS, and React.',
   image = '/og-image.jpg',
-  url = 'https://nour-ibrahem.com',
+  url = 'https://nouribrahem.vercel.app',
   type = 'website'
 }) {
   useEffect(() => {
